@@ -1,0 +1,88 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Neuer Eintrag - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="pt-2 mb-6">
+        <a href="{{ path('app_entry_index') }}" class="text-text-muted text-sm hover:text-text-dark">&larr; Zurueck</a>
+        <h1 class="text-xl font-bold text-white mt-2">Neuer Eintrag</h1>
+    </div>
+
+    <form method="post" action="{{ path('app_entry_new') }}" class="space-y-5">
+        {# Life Area Selection #}
+        <div>
+            <label class="block text-sm font-medium text-text-dark mb-2">Lebensbereich</label>
+            <div class="grid grid-cols-5 gap-2">
+                {% for area in areas %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="lifeArea" value="{{ area.value }}" class="hidden peer" {{ loop.first ? 'checked' : '' }}>
+                        <div class="touch-target flex-col gap-1 p-2 rounded-lg border border-border-dark peer-checked:border-2 transition-colors text-center" style="--tw-border-opacity: 1; color: {{ area.color() }}">
+                            <span class="text-xs font-medium peer-checked:font-bold">{{ area.label() }}</span>
+                        </div>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# Entry Type #}
+        <div>
+            <label class="block text-sm font-medium text-text-dark mb-2">Typ</label>
+            <div class="grid grid-cols-3 gap-2">
+                {% for type in types %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="type" value="{{ type.value }}" class="hidden peer" {{ type.value == 'note' ? 'checked' : '' }}>
+                        <div class="touch-target flex-col gap-1 p-2 rounded-lg border border-border-dark peer-checked:border-primary peer-checked:text-primary text-text-muted transition-colors text-center">
+                            <span class="text-lg">{{ type.icon() }}</span>
+                            <span class="text-xs font-medium">{{ type.label() }}</span>
+                        </div>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# Content #}
+        <div>
+            <label for="content" class="block text-sm font-medium text-text-dark mb-1">Inhalt</label>
+            <textarea id="content" name="content" rows="5" required
+                      class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-text-dark placeholder-text-muted focus:border-primary focus:ring-1 focus:ring-primary resize-none"
+                      placeholder="Was liegt an?"></textarea>
+        </div>
+
+        {# Priority #}
+        <div>
+            <label class="block text-sm font-medium text-text-dark mb-2">Prioritaet (optional)</label>
+            <div class="flex gap-2">
+                <label class="cursor-pointer">
+                    <input type="radio" name="priority" value="" class="hidden peer" checked>
+                    <div class="px-4 py-2 rounded-lg border border-border-dark peer-checked:border-text-muted text-text-muted text-sm">Keine</div>
+                </label>
+                {% for priority in priorities %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="priority" value="{{ priority.value }}" class="hidden peer">
+                        <div class="px-4 py-2 rounded-lg border border-border-dark peer-checked:border-current text-sm" style="color: {{ priority.color() }}">{{ priority.label() }}</div>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# Due Date #}
+        <div>
+            <label for="dueDate" class="block text-sm font-medium text-text-dark mb-1">Faellig am (optional)</label>
+            <input type="date" id="dueDate" name="dueDate"
+                   class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-text-dark focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+
+        {# Tags #}
+        <div>
+            <label for="tags" class="block text-sm font-medium text-text-dark mb-1">Tags (optional, kommagetrennt)</label>
+            <input type="text" id="tags" name="tags"
+                   class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-text-dark placeholder-text-muted focus:border-primary focus:ring-1 focus:ring-primary"
+                   placeholder="arbeit, wichtig, sprint">
+        </div>
+
+        {# Submit #}
+        <button type="submit" class="w-full py-3 rounded-lg bg-primary text-white font-semibold hover:bg-primary-hover transition-colors touch-target">
+            Eintrag erstellen
+        </button>
+    </form>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Eintraege - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="flex items-center justify-between mb-4 pt-2">
+        <h1 class="text-xl font-bold text-white">Eintraege</h1>
+        <a href="{{ path('app_entry_new') }}" class="touch-target bg-primary text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-primary-hover transition-colors">
+            + Neu
+        </a>
+    </div>
+
+    {# Area Filter Tabs #}
+    <div class="flex gap-2 overflow-x-auto pb-3 mb-4 -mx-4 px-4 scrollbar-hide" data-controller="entry--area-filter">
+        <a href="{{ path('app_entry_index', {filter: currentFilter}) }}"
+           class="flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors {{ currentArea is null ? 'bg-primary text-white' : 'bg-surface-dark text-text-muted hover:text-text-dark' }}">
+            Alle
+        </a>
+        {% for area in areas %}
+            <a href="{{ path('app_entry_index', {area: area.value, filter: currentFilter}) }}"
+               class="flex-shrink-0 px-4 py-2 rounded-full text-sm font-medium transition-colors {{ currentArea == area.value ? 'text-white' : 'bg-surface-dark text-text-muted hover:text-text-dark' }}"
+               {% if currentArea == area.value %}style="background-color: {{ area.color() }}"{% endif %}>
+                {{ area.label() }}
+            </a>
+        {% endfor %}
+    </div>
+
+    {# Filter Tabs (Todo/All) #}
+    <div class="flex gap-2 mb-4">
+        <a href="{{ path('app_entry_index', {area: currentArea}) }}" class="px-3 py-1.5 rounded-lg text-xs font-medium {{ currentFilter is null ? 'bg-surface-dark-hover text-text-dark' : 'text-text-muted hover:text-text-dark' }}">Alle Typen</a>
+        <a href="{{ path('app_entry_index', {filter: 'todo', area: currentArea}) }}" class="px-3 py-1.5 rounded-lg text-xs font-medium {{ currentFilter == 'todo' ? 'bg-surface-dark-hover text-text-dark' : 'text-text-muted hover:text-text-dark' }}">Offene Todos</a>
+    </div>
+
+    {# Entries List #}
+    {% if entries|length > 0 %}
+        <div class="space-y-2">
+            {% for entry in entries %}
+                <a href="{{ path('app_entry_show', {id: entry.id}) }}" class="entry-card block bg-surface-dark rounded-xl p-4 hover:bg-surface-dark-hover transition-colors">
+                    <div class="flex items-start gap-3">
+                        <div class="w-2 h-2 rounded-full mt-2 flex-shrink-0" style="background-color: {{ entry.lifeArea.color() }}"></div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm text-text-dark {% if entry.completedAt %}line-through opacity-50{% endif %}">
+                                {{ entry.content|length > 150 ? entry.content|slice(0, 150) ~ '...' : entry.content }}
+                            </p>
+                            <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                                <span class="text-xs px-2 py-0.5 rounded-full" style="background-color: {{ entry.lifeArea.color() }}20; color: {{ entry.lifeArea.color() }}">{{ entry.lifeArea.label() }}</span>
+                                <span class="text-xs text-text-muted">{{ entry.type.label() }}</span>
+                                <span class="text-xs text-text-muted">{{ entry.createdAt|date('d.m.Y H:i') }}</span>
+                                {% if entry.dueDate %}
+                                    <span class="text-xs text-warning">Faellig: {{ entry.dueDate|date('d.m.Y') }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if entry.type.value == 'todo' and entry.completedAt is null %}
+                            <form method="post" action="{{ path('app_entry_complete', {id: entry.id}) }}" class="flex-shrink-0">
+                                <input type="hidden" name="_token" value="{{ csrf_token('complete' ~ entry.id) }}">
+                                <button type="submit" class="w-7 h-7 rounded-full border-2 border-border-dark hover:border-success transition-colors" onclick="event.stopPropagation(); event.preventDefault(); this.closest('form').submit();"></button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-16">
+            <div class="text-5xl mb-3">&#x1F4CB;</div>
+            <p class="text-text-muted">Keine Eintraege gefunden</p>
+            <a href="{{ path('app_entry_new') }}" class="inline-block mt-4 px-6 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-hover transition-colors">
+                Ersten Eintrag erstellen
+            </a>
+        </div>
+    {% endif %}
+{% endblock %}

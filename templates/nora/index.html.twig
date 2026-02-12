@@ -1,0 +1,39 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Nora - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="flex items-center justify-between mb-6 pt-2">
+        <div>
+            <h1 class="text-xl font-bold text-area-nora">Nora</h1>
+            <p class="text-text-muted text-sm">Meilensteine & Erinnerungen</p>
+        </div>
+    </div>
+
+    {% if milestones|length > 0 %}
+        <div class="space-y-3">
+            {% for milestone in milestones %}
+                <div class="bg-surface-dark rounded-xl p-4 border-l-4 border-l-area-nora">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-sm font-medium text-text-dark">{{ milestone.title }}</h3>
+                            {% if milestone.description %}
+                                <p class="text-xs text-text-muted mt-1">{{ milestone.description }}</p>
+                            {% endif %}
+                        </div>
+                        <span class="text-xs text-area-nora">{{ milestone.date|date('d.m.Y') }}</span>
+                    </div>
+                    {% if milestone.category %}
+                        <span class="inline-block text-xs px-2 py-0.5 rounded-full bg-area-nora/10 text-area-nora mt-2">{{ milestone.category }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-16">
+            <div class="text-5xl mb-3">&#x1F476;</div>
+            <p class="text-text-muted">Noch keine Meilensteine</p>
+            <p class="text-text-muted text-xs mt-1">Nora-Modul wird in Phase 5 erweitert</p>
+        </div>
+    {% endif %}
+{% endblock %}

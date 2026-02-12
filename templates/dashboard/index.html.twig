@@ -1,0 +1,115 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Dashboard - LifeBalancer{% endblock %}
+
+{% block main %}
+    {# Greeting Header #}
+    <div class="flex items-center justify-between mb-6 pt-2">
+        <div>
+            <h1 class="text-xl font-bold text-white">{{ greeting }}</h1>
+            <p class="text-text-muted text-sm">
+                {% if streak > 0 %}
+                    {{ streak }} Tage Streak
+                {% else %}
+                    Starte deine Reflexions-Streak!
+                {% endif %}
+            </p>
+        </div>
+        {% if streak > 0 %}
+            <div class="flex items-center gap-1 bg-surface-dark rounded-full px-3 py-1.5">
+                <span class="text-lg">&#x1F525;</span>
+                <span class="text-sm font-bold text-primary">{{ streak }}</span>
+            </div>
+        {% endif %}
+    </div>
+
+    {# Balance Wheel #}
+    <div class="bg-surface-dark rounded-xl p-4 mb-6">
+        <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Life Balance</h2>
+        <turbo-frame id="balance-wheel" src="{{ path('dashboard_balance_wheel') }}" loading="lazy">
+            <div class="h-64 flex items-center justify-center">
+                <div class="animate-pulse text-text-muted">Laden...</div>
+            </div>
+        </turbo-frame>
+    </div>
+
+    {# Quick Actions #}
+    <div class="grid grid-cols-4 gap-3 mb-6">
+        <a href="#" class="touch-target flex-col gap-1 bg-surface-dark rounded-xl p-3 hover:bg-surface-dark-hover transition-colors" data-action="click->entry--quick-entry#open">
+            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            <span class="text-xs text-text-muted">Eintrag</span>
+        </a>
+        <a href="{{ path('app_sandra_index') }}" class="touch-target flex-col gap-1 bg-surface-dark rounded-xl p-3 hover:bg-surface-dark-hover transition-colors">
+            <svg class="w-6 h-6 text-area-sandra" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+            <span class="text-xs text-text-muted">Sandra</span>
+        </a>
+        <a href="{{ path('app_entry_index', {filter: 'todo'}) }}" class="touch-target flex-col gap-1 bg-surface-dark rounded-xl p-3 hover:bg-surface-dark-hover transition-colors">
+            <svg class="w-6 h-6 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-xs text-text-muted">Todos</span>
+        </a>
+        <a href="{{ path('app_reflection_new') }}" class="touch-target flex-col gap-1 bg-surface-dark rounded-xl p-3 hover:bg-surface-dark-hover transition-colors">
+            <svg class="w-6 h-6 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            <span class="text-xs text-text-muted">Reflexion</span>
+        </a>
+    </div>
+
+    {# Active Nudges #}
+    {% if activeNudges|length > 0 %}
+        <div class="mb-6">
+            <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Nudges</h2>
+            <div class="space-y-2">
+                {% for nudge in activeNudges %}
+                    <div class="bg-surface-dark rounded-xl p-4 border-l-4" style="border-left-color: {{ nudge.lifeArea.color() }}">
+                        <p class="text-sm text-text-dark">{{ nudge.message }}</p>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-xs text-text-muted">{{ nudge.lifeArea.label() }}</span>
+                            <div class="flex gap-2">
+                                <button class="text-xs text-text-muted hover:text-text-dark" data-controller="nudge--card" data-action="click->nudge--card#snooze" data-nudge--card-id-param="{{ nudge.id }}">Spaeter</button>
+                                <button class="text-xs text-primary hover:text-primary-hover" data-action="click->nudge--card#acknowledge" data-nudge--card-id-param="{{ nudge.id }}">Erledigt</button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {# Pending Todos #}
+    {% if pendingTodos|length > 0 %}
+        <div class="mb-6">
+            <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Offene Todos</h2>
+            <div class="space-y-2">
+                {% for todo in pendingTodos|slice(0, 5) %}
+                    <div class="bg-surface-dark rounded-xl p-3 flex items-center gap-3">
+                        <form method="post" action="{{ path('app_entry_complete', {id: todo.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('complete' ~ todo.id) }}">
+                            <button type="submit" class="w-6 h-6 rounded-full border-2 border-border-dark hover:border-primary transition-colors flex-shrink-0"></button>
+                        </form>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm text-text-dark truncate">{{ todo.content }}</p>
+                            {% if todo.dueDate %}
+                                <p class="text-xs text-text-muted">{{ todo.dueDate|date('d.m.Y') }}</p>
+                            {% endif %}
+                        </div>
+                        <span class="text-xs px-2 py-0.5 rounded-full" style="background-color: {{ todo.lifeArea.color() }}20; color: {{ todo.lifeArea.color() }}">{{ todo.lifeArea.label() }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {# Today Feed #}
+    <div class="mb-6">
+        <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Aktivitaeten</h2>
+        <turbo-frame id="dashboard-feed" src="{{ path('dashboard_feed') }}" loading="lazy">
+            <div class="space-y-2">
+                {% for i in 1..3 %}
+                    <div class="bg-surface-dark rounded-xl p-4 animate-pulse">
+                        <div class="h-4 bg-border-dark rounded w-3/4 mb-2"></div>
+                        <div class="h-3 bg-border-dark rounded w-1/2"></div>
+                    </div>
+                {% endfor %}
+            </div>
+        </turbo-frame>
+    </div>
+{% endblock %}

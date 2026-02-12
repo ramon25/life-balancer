@@ -1,0 +1,19 @@
+<div class="entry-card bg-surface-dark rounded-xl p-4 hover:bg-surface-dark-hover transition-colors">
+    <div class="flex items-start gap-3">
+        <div class="w-2 h-2 rounded-full mt-2 flex-shrink-0" style="background-color: {{ entry.lifeArea.color() }}"></div>
+        <div class="flex-1 min-w-0">
+            <p class="text-sm text-text-dark {% if entry.completedAt %}line-through opacity-50{% endif %}">
+                {% if compact %}
+                    {{ entry.content|length > 80 ? entry.content|slice(0, 80) ~ '...' : entry.content }}
+                {% else %}
+                    {{ entry.content|length > 150 ? entry.content|slice(0, 150) ~ '...' : entry.content }}
+                {% endif %}
+            </p>
+            <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                <span class="text-xs px-2 py-0.5 rounded-full" style="background-color: {{ entry.lifeArea.color() }}20; color: {{ entry.lifeArea.color() }}">{{ entry.lifeArea.label() }}</span>
+                <span class="text-xs text-text-muted">{{ entry.type.label() }}</span>
+                <span class="text-xs text-text-muted">{{ entry.createdAt|date('d.m. H:i') }}</span>
+            </div>
+        </div>
+    </div>
+</div>

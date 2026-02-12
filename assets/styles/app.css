@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* Flowbite CSS is loaded via importmap (flowbite/dist/flowbite.min.css) */
+/* Flowbite JS plugin not compatible with Tailwind standalone binary */
+
+@theme {
+    --color-primary: #e94560;
+    --color-primary-hover: #d13a54;
+    --color-secondary: #1a1a2e;
+    --color-bg-dark: #0f0f23;
+    --color-surface-dark: #16213e;
+    --color-surface-dark-hover: #1c2a4a;
+    --color-text-dark: #e0e0e0;
+    --color-text-muted: #8a8aa0;
+    --color-border-dark: #2a2a4a;
+
+    --color-area-job: #3498db;
+    --color-area-sandra: #e94560;
+    --color-area-nora: #f1c40f;
+    --color-area-household: #2ecc71;
+    --color-area-sideprojects: #9b59b6;
+
+    --color-success: #2ecc71;
+    --color-warning: #f39c12;
+    --color-danger: #e74c3c;
+    --color-info: #3498db;
+
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Safe area insets for iOS */
+html {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+}
+
+/* Custom scrollbar for dark mode */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-border-dark);
+    border-radius: 3px;
+}
+
+/* Bottom navigation safe area */
+.bottom-nav {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Touch targets minimum 44x44px */
+.touch-target {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Area colors as utilities */
+.area-job { color: var(--color-area-job); }
+.area-sandra { color: var(--color-area-sandra); }
+.area-nora { color: var(--color-area-nora); }
+.area-household { color: var(--color-area-household); }
+.area-sideprojects { color: var(--color-area-sideprojects); }
+
+.bg-area-job { background-color: var(--color-area-job); }
+.bg-area-sandra { background-color: var(--color-area-sandra); }
+.bg-area-nora { background-color: var(--color-area-nora); }
+.bg-area-household { background-color: var(--color-area-household); }
+.bg-area-sideprojects { background-color: var(--color-area-sideprojects); }
+
+/* Entry card transitions */
+.entry-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.entry-card:active {
+    transform: scale(0.98);
+}
+
+/* Offline indicator */
+.offline-banner {
+    transition: transform 0.3s ease;
+}
+
+.offline-banner.hidden {
+    transform: translateY(-100%);
+}

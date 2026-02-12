@@ -1,0 +1,78 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Tages-Reflexion - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="pt-2 mb-6">
+        <a href="{{ path('app_dashboard') }}" class="text-text-muted text-sm hover:text-text-dark">&larr; Zurueck</a>
+        <h1 class="text-xl font-bold text-white mt-2">Tages-Reflexion</h1>
+        <p class="text-text-muted text-sm">{{ 'now'|date('d. F Y') }}</p>
+    </div>
+
+    <form method="post" action="{{ path('app_reflection_new') }}" class="space-y-6" data-controller="reflection--flow">
+        {# Step 1: Energy Level #}
+        <div class="bg-surface-dark rounded-xl p-5">
+            <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-4">Energie-Level</h2>
+            <div class="flex items-center justify-between gap-2">
+                <span class="text-2xl">&#x1F634;</span>
+                <input type="range" name="energyLevel" min="1" max="5" value="{{ reflection ? reflection.energyLevel : 3 }}"
+                       class="flex-1 h-2 bg-border-dark rounded-lg appearance-none cursor-pointer accent-primary"
+                       data-controller="reflection--energy-slider"
+                       data-action="input->reflection--energy-slider#update">
+                <span class="text-2xl">&#x1F525;</span>
+            </div>
+            <p class="text-center text-sm text-text-muted mt-2" data-reflection--energy-slider-target="label">Level 3</p>
+        </div>
+
+        {# Step 2: Area Ratings #}
+        <div class="bg-surface-dark rounded-xl p-5">
+            <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-4">Bereichs-Bewertung</h2>
+            <div class="space-y-4">
+                {% for area in areas %}
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-sm font-medium" style="color: {{ area.color() }}">{{ area.label() }}</span>
+                            <span class="text-xs text-text-muted" data-reflection--area-rating-target="value" data-area="{{ area.value }}">
+                                {{ reflection and reflection.balanceRatings[area.value] is defined ? reflection.balanceRatings[area.value] : 3 }}/5
+                            </span>
+                        </div>
+                        <input type="range" name="rating_{{ area.value }}" min="1" max="5"
+                               value="{{ reflection and reflection.balanceRatings[area.value] is defined ? reflection.balanceRatings[area.value] : 3 }}"
+                               class="w-full h-2 bg-border-dark rounded-lg appearance-none cursor-pointer"
+                               style="accent-color: {{ area.color() }}"
+                               data-controller="reflection--area-rating"
+                               data-action="input->reflection--area-rating#update"
+                               data-reflection--area-rating-area-value="{{ area.value }}">
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# Step 3: Text Reflections #}
+        <div class="bg-surface-dark rounded-xl p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-2">Reflexion</h2>
+            <div>
+                <label for="highlight" class="block text-sm text-text-dark mb-1">Highlight des Tages</label>
+                <textarea id="highlight" name="highlight" rows="2"
+                          class="w-full bg-bg-dark border border-border-dark rounded-lg p-3 text-text-dark placeholder-text-muted focus:border-primary focus:ring-1 focus:ring-primary resize-none"
+                          placeholder="Was war das Beste heute?">{{ reflection ? reflection.highlight : '' }}</textarea>
+            </div>
+            <div>
+                <label for="gratitude" class="block text-sm text-text-dark mb-1">Dankbarkeit</label>
+                <textarea id="gratitude" name="gratitude" rows="2"
+                          class="w-full bg-bg-dark border border-border-dark rounded-lg p-3 text-text-dark placeholder-text-muted focus:border-primary focus:ring-1 focus:ring-primary resize-none"
+                          placeholder="Wofuer bist du dankbar?">{{ reflection ? reflection.gratitude : '' }}</textarea>
+            </div>
+            <div>
+                <label for="sandraNote" class="block text-sm text-area-sandra mb-1">Sandra-Notiz</label>
+                <textarea id="sandraNote" name="sandraNote" rows="2"
+                          class="w-full bg-bg-dark border border-border-dark rounded-lg p-3 text-text-dark placeholder-text-muted focus:border-area-sandra focus:ring-1 focus:ring-area-sandra resize-none"
+                          placeholder="Etwas zu Sandra?">{{ reflection ? reflection.sandraNote : '' }}</textarea>
+            </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-lg bg-primary text-white font-semibold hover:bg-primary-hover transition-colors touch-target">
+            Reflexion speichern
+        </button>
+    </form>
+{% endblock %}

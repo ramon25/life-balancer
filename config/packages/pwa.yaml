@@ -1,0 +1,16 @@
+pwa:
+    image_processor: 'SpomkyLabs\PwaBundle\ImageProcessor\GDImageProcessor'
+    manifest:
+        enabled: true
+        name: 'LifeBalancer'
+        short_name: 'LB'
+        description: 'Personal Life Management Tool'
+        start_url: '/'
+        display: standalone
+        orientation: portrait
+        theme_color: '#0f0f23'
+        background_color: '#0f0f23'
+        icons: []
+        shortcuts: []
+    serviceworker:
+        enabled: false

@@ -1,0 +1,12 @@
+<div class="text-center py-16">
+    <div class="text-5xl mb-3">{{ icon|raw }}</div>
+    <p class="text-text-muted">{{ title }}</p>
+    {% if subtitle %}
+        <p class="text-text-muted text-xs mt-1">{{ subtitle }}</p>
+    {% endif %}
+    {% if actionUrl and actionLabel %}
+        <a href="{{ actionUrl }}" class="inline-block mt-4 px-6 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-hover transition-colors">
+            {{ actionLabel }}
+        </a>
+    {% endif %}
+</div>

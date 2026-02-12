@@ -1,0 +1,75 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Eintrag - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="pt-2 mb-4">
+        <a href="{{ path('app_entry_index') }}" class="text-text-muted text-sm hover:text-text-dark">&larr; Zurueck</a>
+    </div>
+
+    <div class="bg-surface-dark rounded-xl p-5">
+        {# Header #}
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+                <span class="text-xs px-3 py-1 rounded-full" style="background-color: {{ entry.lifeArea.color() }}20; color: {{ entry.lifeArea.color() }}">{{ entry.lifeArea.label() }}</span>
+                <span class="text-xs px-3 py-1 rounded-full bg-border-dark text-text-muted">{{ entry.type.label() }}</span>
+            </div>
+            {% if entry.priority %}
+                <span class="text-xs font-medium" style="color: {{ entry.priority.color() }}">{{ entry.priority.label() }}</span>
+            {% endif %}
+        </div>
+
+        {# Content #}
+        <div class="text-text-dark leading-relaxed mb-4 {% if entry.completedAt %}line-through opacity-50{% endif %}">
+            {{ entry.content|nl2br }}
+        </div>
+
+        {# Meta #}
+        <div class="border-t border-border-dark pt-3 space-y-2">
+            <div class="flex justify-between text-xs text-text-muted">
+                <span>Erstellt</span>
+                <span>{{ entry.createdAt|date('d.m.Y H:i') }}</span>
+            </div>
+            {% if entry.dueDate %}
+                <div class="flex justify-between text-xs text-text-muted">
+                    <span>Faellig</span>
+                    <span class="text-warning">{{ entry.dueDate|date('d.m.Y') }}</span>
+                </div>
+            {% endif %}
+            {% if entry.completedAt %}
+                <div class="flex justify-between text-xs text-text-muted">
+                    <span>Erledigt</span>
+                    <span class="text-success">{{ entry.completedAt|date('d.m.Y H:i') }}</span>
+                </div>
+            {% endif %}
+            <div class="flex justify-between text-xs text-text-muted">
+                <span>Quelle</span>
+                <span>{{ entry.source.label() }}</span>
+            </div>
+            {% if entry.tags %}
+                <div class="flex flex-wrap gap-1 pt-1">
+                    {% for tag in entry.tags %}
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-border-dark text-text-muted">#{{ tag }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# Actions #}
+    <div class="flex gap-3 mt-4">
+        {% if entry.type.value == 'todo' and entry.completedAt is null %}
+            <form method="post" action="{{ path('app_entry_complete', {id: entry.id}) }}" class="flex-1">
+                <input type="hidden" name="_token" value="{{ csrf_token('complete' ~ entry.id) }}">
+                <button type="submit" class="w-full py-3 rounded-lg bg-success text-white font-medium">Erledigt</button>
+            </form>
+        {% endif %}
+        <a href="{{ path('app_entry_edit', {id: entry.id}) }}" class="flex-1 py-3 rounded-lg border border-border-dark text-text-dark font-medium text-center hover:bg-surface-dark-hover transition-colors">
+            Bearbeiten
+        </a>
+        <form method="post" action="{{ path('app_entry_delete', {id: entry.id}) }}" class="flex-1" onsubmit="return confirm('Eintrag wirklich loeschen?')">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ entry.id) }}">
+            <button type="submit" class="w-full py-3 rounded-lg border border-danger/30 text-danger font-medium hover:bg-danger/10 transition-colors">Loeschen</button>
+        </form>
+    </div>
+{% endblock %}

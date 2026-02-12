@@ -1,0 +1,5 @@
+<span class="inline-flex items-center rounded-full font-medium
+    {% if size == 'sm' %}text-xs px-2 py-0.5{% elseif size == 'md' %}text-sm px-3 py-1{% else %}text-xs px-2 py-0.5{% endif %}"
+    style="background-color: {{ area.color() }}20; color: {{ area.color() }}">
+    {{ area.label() }}
+</span>

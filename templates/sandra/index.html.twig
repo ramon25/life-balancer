@@ -1,0 +1,64 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Sandra - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="flex items-center justify-between mb-6 pt-2">
+        <div>
+            <h1 class="text-xl font-bold text-area-sandra">Sandra</h1>
+            <p class="text-text-muted text-sm">Memory Bank & wichtige Daten</p>
+        </div>
+        <a href="{{ path('app_sandra_new') }}" class="touch-target bg-area-sandra text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity">
+            + Notiz
+        </a>
+    </div>
+
+    {# Upcoming Dates #}
+    {% if upcomingDates|length > 0 %}
+        <div class="mb-6">
+            <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Anstehende Daten</h2>
+            <div class="space-y-2">
+                {% for date in upcomingDates %}
+                    <div class="bg-surface-dark rounded-xl p-4 border-l-4 border-l-area-sandra">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-text-dark font-medium">{{ date.title }}</span>
+                            <span class="text-xs text-area-sandra">{{ date.date|date('d.m.Y') }}</span>
+                        </div>
+                        {% if date.notes %}
+                            <p class="text-xs text-text-muted mt-1">{{ date.notes }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {# Memories #}
+    <div class="mb-6">
+        <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Notizen</h2>
+        {% if memories|length > 0 %}
+            <div class="space-y-2">
+                {% for memory in memories %}
+                    <div class="bg-surface-dark rounded-xl p-4">
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="text-sm text-text-dark flex-1">{{ memory.content }}</p>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-area-sandra/10 text-area-sandra flex-shrink-0">{{ memory.category.label() }}</span>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2 text-xs text-text-muted">
+                            <span>{{ memory.createdAt|date('d.m.Y') }}</span>
+                            {% if memory.reminderDate %}
+                                <span class="text-warning">Erinnerung: {{ memory.reminderDate|date('d.m.Y') }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-12">
+                <div class="text-5xl mb-3">&#x2764;&#xFE0F;</div>
+                <p class="text-text-muted">Noch keine Sandra-Notizen</p>
+                <p class="text-text-muted text-xs mt-1">Halte Wuensche, Interessen und Geschenkideen fest</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

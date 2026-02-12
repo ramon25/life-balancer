@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    {# Offline Indicator #}
+    <div id="offline-banner"
+         class="offline-banner hidden fixed top-0 left-0 right-0 z-50 bg-warning text-black text-center text-sm py-1 font-medium"
+         data-controller="common--offline-indicator">
+        Offline - Aenderungen werden synchronisiert
+    </div>
+
+    {# Toast Container #}
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2" data-controller="common--toast">
+    </div>
+
+    {# Main Content #}
+    <main class="pb-20 pt-2 px-4 max-w-4xl mx-auto min-h-screen">
+        {% block main %}{% endblock %}
+    </main>
+
+    {# Bottom Navigation #}
+    <div class="bottom-nav fixed bottom-0 left-0 right-0 z-40 bg-surface-dark border-t border-border-dark">
+        <div class="max-w-4xl mx-auto grid grid-cols-5 h-16">
+            <a href="{{ path('app_dashboard') }}" class="touch-target flex-col gap-0.5 {{ app.request.get('_route') starts with 'app_dashboard' or app.request.get('_route') == 'app_dashboard' ? 'text-primary' : 'text-text-muted hover:text-text-dark' }}">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span class="text-xs">Home</span>
+            </a>
+            <a href="{{ path('app_entry_index') }}" class="touch-target flex-col gap-0.5 {{ app.request.get('_route') starts with 'app_entry' ? 'text-primary' : 'text-text-muted hover:text-text-dark' }}">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                <span class="text-xs">Eintraege</span>
+            </a>
+            <a href="{{ path('app_dashboard') }}" class="touch-target flex-col gap-0.5 text-text-muted hover:text-text-dark" data-action="click->entry--quick-entry#open" data-entry--quick-entry-target="trigger">
+                <div class="w-12 h-12 -mt-4 rounded-full bg-primary flex items-center justify-center shadow-lg">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                </div>
+            </a>
+            <a href="{{ path('app_sandra_index') }}" class="touch-target flex-col gap-0.5 {{ app.request.get('_route') starts with 'app_sandra' ? 'text-area-sandra' : 'text-text-muted hover:text-text-dark' }}">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                <span class="text-xs">Sandra</span>
+            </a>
+            <a href="{{ path('app_nora_index') }}" class="touch-target flex-col gap-0.5 {{ app.request.get('_route') starts with 'app_nora' ? 'text-area-nora' : 'text-text-muted hover:text-text-dark' }}">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-xs">Nora</span>
+            </a>
+        </div>
+    </div>
+
+    {# Quick Entry Bottom Sheet (Drawer) #}
+    <div id="quick-entry-drawer"
+         class="fixed bottom-0 left-0 right-0 z-50 transition-transform duration-300 translate-y-full"
+         data-controller="entry--quick-entry"
+         data-entry--quick-entry-target="drawer">
+        <div class="bg-surface-dark rounded-t-2xl border-t border-border-dark p-4 pb-8 max-w-4xl mx-auto">
+            <div class="w-12 h-1 bg-border-dark rounded-full mx-auto mb-4"></div>
+            <h3 class="text-lg font-semibold mb-4">Schnell-Eintrag</h3>
+            <form method="post" action="{{ path('app_entry_quick_create') }}" data-turbo-frame="_top">
+                <input type="hidden" name="_token" value="{{ csrf_token('quick_entry') }}">
+                <div class="grid grid-cols-5 gap-2 mb-4">
+                    {% for area in enum('App\\Enum\\LifeArea').cases %}
+                        <button type="button"
+                                class="touch-target flex-col gap-1 p-2 rounded-lg border border-border-dark hover:border-current transition-colors"
+                                style="color: {{ area.color() }}"
+                                data-action="click->entry--quick-entry#selectArea"
+                                data-entry--quick-entry-area-param="{{ area.value }}">
+                            <span class="text-xs font-medium">{{ area.label() }}</span>
+                        </button>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="lifeArea" data-entry--quick-entry-target="areaInput">
+                <input type="hidden" name="type" value="note">
+                <textarea name="content"
+                          rows="3"
+                          class="w-full bg-bg-dark border border-border-dark rounded-lg p-3 text-text-dark placeholder-text-muted focus:border-primary focus:ring-1 focus:ring-primary resize-none"
+                          placeholder="Was liegt an?"
+                          data-entry--quick-entry-target="content"
+                          required></textarea>
+                <div class="flex gap-2 mt-3">
+                    <button type="button"
+                            class="flex-1 py-3 rounded-lg border border-border-dark text-text-muted font-medium"
+                            data-action="click->entry--quick-entry#close">
+                        Abbrechen
+                    </button>
+                    <button type="submit"
+                            class="flex-1 py-3 rounded-lg bg-primary text-white font-medium hover:bg-primary-hover transition-colors">
+                        Speichern
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="quick-entry-overlay"
+         class="fixed inset-0 bg-black/50 z-40 hidden"
+         data-action="click->entry--quick-entry#close"
+         data-entry--quick-entry-target="overlay"></div>
+{% endblock %}

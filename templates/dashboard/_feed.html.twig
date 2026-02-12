@@ -1,0 +1,26 @@
+<turbo-frame id="dashboard-feed">
+    {% if entries|length > 0 %}
+        <div class="space-y-2">
+            {% for entry in entries %}
+                <a href="{{ path('app_entry_show', {id: entry.id}) }}" class="entry-card block bg-surface-dark rounded-xl p-4 hover:bg-surface-dark-hover transition-colors">
+                    <div class="flex items-start gap-3">
+                        <div class="w-2 h-2 rounded-full mt-2 flex-shrink-0" style="background-color: {{ entry.lifeArea.color() }}"></div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm text-text-dark">{{ entry.content|length > 120 ? entry.content|slice(0, 120) ~ '...' : entry.content }}</p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-xs text-text-muted">{{ entry.createdAt|date('H:i') }}</span>
+                                <span class="text-xs text-text-muted">{{ entry.type.label() }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-8">
+            <div class="text-4xl mb-2">&#x1F4DD;</div>
+            <p class="text-text-muted text-sm">Noch keine Eintraege heute</p>
+            <p class="text-text-muted text-xs mt-1">Erstelle deinen ersten Eintrag!</p>
+        </div>
+    {% endif %}
+</turbo-frame>

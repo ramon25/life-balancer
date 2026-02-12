@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="96" fill="#0f0f23"/>
+  <circle cx="256" cy="256" r="160" stroke="#e94560" stroke-width="16" fill="none"/>
+  <circle cx="256" cy="256" r="120" stroke="#2a2a4a" stroke-width="8" fill="none"/>
+  <circle cx="256" cy="256" r="80" stroke="#2a2a4a" stroke-width="8" fill="none"/>
+  <circle cx="256" cy="256" r="40" stroke="#2a2a4a" stroke-width="8" fill="none"/>
+  <!-- 5 life area points on the outer circle -->
+  <line x1="256" y1="256" x2="256" y2="96" stroke="#3498db" stroke-width="6" stroke-linecap="round"/>
+  <line x1="256" y1="256" x2="408" y2="206" stroke="#e94560" stroke-width="6" stroke-linecap="round"/>
+  <line x1="256" y1="256" x2="350" y2="400" stroke="#f1c40f" stroke-width="6" stroke-linecap="round"/>
+  <line x1="256" y1="256" x2="162" y2="400" stroke="#2ecc71" stroke-width="6" stroke-linecap="round"/>
+  <line x1="256" y1="256" x2="104" y2="206" stroke="#9b59b6" stroke-width="6" stroke-linecap="round"/>
+  <!-- Area dots -->
+  <circle cx="256" cy="96" r="12" fill="#3498db"/>
+  <circle cx="408" cy="206" r="12" fill="#e94560"/>
+  <circle cx="350" cy="400" r="12" fill="#f1c40f"/>
+  <circle cx="162" cy="400" r="12" fill="#2ecc71"/>
+  <circle cx="104" cy="206" r="12" fill="#9b59b6"/>
+  <!-- Center dot -->
+  <circle cx="256" cy="256" r="16" fill="#e94560"/>
+</svg>
