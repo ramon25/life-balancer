@@ -16,10 +16,10 @@
             </p>
         </div>
         {% if streak > 0 %}
-            <div class="flex items-center gap-1 bg-surface-dark rounded-full px-3 py-1.5">
+            <a href="{{ path('app_reflection_index') }}" class="flex items-center gap-1 bg-surface-dark rounded-full px-3 py-1.5 hover:bg-surface-dark-hover transition-colors">
                 <span class="text-lg">&#x1F525;</span>
                 <span class="text-sm font-bold text-primary">{{ streak }}</span>
-            </div>
+            </a>
         {% endif %}
     </div>
 

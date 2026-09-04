@@ -13,10 +13,39 @@
         </a>
     </div>
 
+    {# Category Filter Tabs #}
+    <div class="flex gap-2 overflow-x-auto pb-3 mb-4 -mx-4 px-4 scrollbar-hide">
+        <a href="{{ path('app_sandra_index', searchQuery ? {q: searchQuery} : {}) }}"
+           class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors {{ currentCategory is null ? 'bg-area-sandra text-white' : 'bg-surface-dark text-text-muted hover:text-text-dark' }}">
+            Alle
+        </a>
+        {% for category in categories %}
+            <a href="{{ path('app_sandra_index', {category: category.value}|merge(searchQuery ? {q: searchQuery} : {})) }}"
+               class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors inline-flex items-center gap-1 {{ currentCategory == category.value ? 'text-white' : 'bg-surface-dark text-text-muted hover:text-text-dark' }}"
+               style="{{ currentCategory == category.value ? 'background-color: ' ~ category.color() : '' }}">
+                <span>{{ category.icon()|raw }}</span>
+                {{ category.label() }}
+            </a>
+        {% endfor %}
+    </div>
+
+    {# Search #}
+    <form method="get" action="{{ path('app_sandra_index') }}" class="mb-4" data-controller="common--search">
+        {% if currentCategory %}
+            <input type="hidden" name="category" value="{{ currentCategory }}">
+        {% endif %}
+        <input type="search" name="q" value="{{ searchQuery }}" placeholder="Notizen durchsuchen..."
+               class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-sm text-text-dark placeholder-text-muted focus:border-area-sandra focus:ring-1 focus:ring-area-sandra"
+               data-action="input->common--search#search">
+    </form>
+
     {# Upcoming Dates #}
     {% if upcomingDates|length > 0 %}
         <div class="mb-6">
-            <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Anstehende Daten</h2>
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide">Anstehende Daten</h2>
+                <a href="{{ path('app_important_date_index') }}" class="text-xs text-area-sandra hover:underline">Alle verwalten</a>
+            </div>
             <div class="space-y-2">
                 {% for date in upcomingDates %}
                     <div class="bg-surface-dark rounded-xl p-4 border-l-4 border-l-area-sandra">
@@ -39,10 +68,13 @@
         {% if memories|length > 0 %}
             <div class="space-y-2">
                 {% for memory in memories %}
-                    <div class="bg-surface-dark rounded-xl p-4">
+                    <a href="{{ path('app_sandra_show', {id: memory.id}) }}" class="block bg-surface-dark rounded-xl p-4 hover:bg-surface-dark-hover transition-colors">
                         <div class="flex items-start justify-between gap-2">
-                            <p class="text-sm text-text-dark flex-1">{{ memory.content }}</p>
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-area-sandra/10 text-area-sandra flex-shrink-0">{{ memory.category.label() }}</span>
+                            <p class="text-sm text-text-dark flex-1">{{ memory.content|length > 120 ? memory.content|slice(0, 120) ~ '...' : memory.content }}</p>
+                            <span class="text-xs px-2 py-0.5 rounded-full flex-shrink-0 inline-flex items-center gap-1" style="background-color: {{ memory.category.color() }}20; color: {{ memory.category.color() }}">
+                                <span>{{ memory.category.icon()|raw }}</span>
+                                {{ memory.category.label() }}
+                            </span>
                         </div>
                         <div class="flex items-center gap-2 mt-2 text-xs text-text-muted">
                             <span>{{ memory.createdAt|date('d.m.Y') }}</span>
@@ -50,7 +82,7 @@
                                 <span class="text-warning">Erinnerung: {{ memory.reminderDate|date('d.m.Y') }}</span>
                             {% endif %}
                         </div>
-                    </div>
+                    </a>
                 {% endfor %}
             </div>
         {% else %}

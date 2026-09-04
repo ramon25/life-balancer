@@ -1,0 +1,66 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Datum bearbeiten - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="pt-2 mb-6">
+        <a href="{{ path('app_important_date_show', {id: date.id}) }}" class="text-text-muted text-sm hover:text-text-dark">&larr; Zurueck</a>
+        <h1 class="text-xl font-bold text-area-sandra mt-2">Datum bearbeiten</h1>
+    </div>
+
+    <form method="post" action="{{ path('app_important_date_edit', {id: date.id}) }}" class="space-y-5">
+        <div>
+            <label for="title" class="block text-sm font-medium text-text-dark mb-1">Titel</label>
+            <input type="text" id="title" name="title" value="{{ date.title }}" required
+                   class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-text-dark placeholder-text-muted focus:border-area-sandra focus:ring-1 focus:ring-area-sandra">
+        </div>
+
+        <div>
+            <label for="date" class="block text-sm font-medium text-text-dark mb-1">Datum</label>
+            <input type="date" id="date" name="date" value="{{ date.date|date('Y-m-d') }}" required
+                   class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-text-dark focus:border-area-sandra focus:ring-1 focus:ring-area-sandra">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-text-dark mb-2">Lebensbereich</label>
+            <div class="grid grid-cols-5 gap-2">
+                {% for area in areas %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="lifeArea" value="{{ area.value }}" class="hidden peer" {{ date.lifeArea.value == area.value ? 'checked' : '' }}>
+                        <div class="touch-target flex-col gap-1 p-2 rounded-lg border border-border-dark peer-checked:border-2 transition-colors text-center" style="color: {{ area.color() }}">
+                            <span class="text-xs font-medium">{{ area.label() }}</span>
+                        </div>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <input type="checkbox" id="isRecurringYearly" name="isRecurringYearly" value="1" {{ date.isRecurringYearly ? 'checked' : '' }}
+                   class="w-5 h-5 rounded border-border-dark bg-surface-dark text-area-sandra focus:ring-area-sandra">
+            <label for="isRecurringYearly" class="text-sm text-text-dark">Jaehrlich wiederkehrend</label>
+        </div>
+
+        <div>
+            <label for="reminderDaysBefore" class="block text-sm font-medium text-text-dark mb-1">Erinnerung</label>
+            <select id="reminderDaysBefore" name="reminderDaysBefore"
+                    class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-text-dark focus:border-area-sandra focus:ring-1 focus:ring-area-sandra">
+                <option value="1" {{ date.reminderDaysBefore == 1 ? 'selected' : '' }}>1 Tag vorher</option>
+                <option value="3" {{ date.reminderDaysBefore == 3 ? 'selected' : '' }}>3 Tage vorher</option>
+                <option value="7" {{ date.reminderDaysBefore == 7 ? 'selected' : '' }}>7 Tage vorher</option>
+                <option value="14" {{ date.reminderDaysBefore == 14 ? 'selected' : '' }}>14 Tage vorher</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="notes" class="block text-sm font-medium text-text-dark mb-1">Notizen (optional)</label>
+            <textarea id="notes" name="notes" rows="3"
+                      class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-text-dark placeholder-text-muted focus:border-area-sandra focus:ring-1 focus:ring-area-sandra resize-none"
+                      placeholder="Zusaetzliche Notizen...">{{ date.notes }}</textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-lg bg-area-sandra text-white font-semibold hover:opacity-90 transition-opacity touch-target">
+            Speichern
+        </button>
+    </form>
+{% endblock %}

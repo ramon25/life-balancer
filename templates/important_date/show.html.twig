@@ -1,0 +1,47 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}{{ date.title }} - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="pt-2 mb-4">
+        <a href="{{ path('app_important_date_index') }}" class="text-text-muted text-sm hover:text-text-dark">&larr; Zurueck</a>
+    </div>
+
+    <div class="bg-surface-dark rounded-xl p-5">
+        <div class="flex items-center justify-between mb-4">
+            <h1 class="text-lg font-bold text-text-dark">{{ date.title }}</h1>
+            <span class="text-xs px-3 py-1 rounded-full" style="background-color: {{ date.lifeArea.color() }}20; color: {{ date.lifeArea.color() }}">{{ date.lifeArea.label() }}</span>
+        </div>
+
+        <div class="border-t border-border-dark pt-3 space-y-2">
+            <div class="flex justify-between text-xs text-text-muted">
+                <span>Datum</span>
+                <span class="text-text-dark">{{ date.date|date('d.m.Y') }}</span>
+            </div>
+            <div class="flex justify-between text-xs text-text-muted">
+                <span>Wiederkehrend</span>
+                <span class="text-text-dark">{{ date.isRecurringYearly ? 'Jaehrlich' : 'Nein' }}</span>
+            </div>
+            <div class="flex justify-between text-xs text-text-muted">
+                <span>Erinnerung</span>
+                <span class="text-text-dark">{{ date.reminderDaysBefore }} Tage vorher</span>
+            </div>
+            {% if date.notes %}
+                <div class="pt-2">
+                    <span class="text-xs text-text-muted block mb-1">Notizen</span>
+                    <p class="text-sm text-text-dark">{{ date.notes|nl2br }}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="flex gap-3 mt-4">
+        <a href="{{ path('app_important_date_edit', {id: date.id}) }}" class="flex-1 py-3 rounded-lg border border-border-dark text-text-dark font-medium text-center hover:bg-surface-dark-hover transition-colors">
+            Bearbeiten
+        </a>
+        <form method="post" action="{{ path('app_important_date_delete', {id: date.id}) }}" class="flex-1" onsubmit="return confirm('Datum wirklich loeschen?')">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ date.id) }}">
+            <button type="submit" class="w-full py-3 rounded-lg border border-danger/30 text-danger font-medium hover:bg-danger/10 transition-colors">Loeschen</button>
+        </form>
+    </div>
+{% endblock %}

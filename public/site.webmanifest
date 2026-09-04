@@ -1,0 +1,23 @@
+{
+    "categories": [],
+    "description": "Personal Life Management Tool",
+    "name": "LifeBalancer",
+    "short_name": "LB",
+    "enabled": true,
+    "background_color": "#0f0f23",
+    "display": "standalone",
+    "display_override": [],
+    "orientation": "portrait",
+    "start_url": "/",
+    "theme_color": "#0f0f23",
+    "scope_extensions": [],
+    "icons": [],
+    "screenshots": [],
+    "file_handlers": [],
+    "protocol_handlers": [],
+    "related_applications": [],
+    "prefer_related_applications": false,
+    "shortcuts": [],
+    "widgets": [],
+    "lang": null
+}

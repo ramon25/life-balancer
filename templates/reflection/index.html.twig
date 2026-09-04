@@ -1,0 +1,59 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Reflexion History - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="flex items-center justify-between mb-6 pt-2">
+        <div>
+            <h1 class="text-xl font-bold text-white">Reflexion</h1>
+            <p class="text-text-muted text-sm">Deine Tagesrueckblicke</p>
+        </div>
+        <a href="{{ path('app_reflection_new') }}" class="touch-target bg-primary text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-primary-hover transition-colors">
+            + Heute
+        </a>
+    </div>
+
+    {# Month Navigation #}
+    <div class="flex items-center justify-between mb-6 bg-surface-dark rounded-xl p-3">
+        <a href="{{ path('app_reflection_index', {month: prevMonth}) }}" class="touch-target text-text-muted hover:text-text-dark p-1">
+            &larr;
+        </a>
+        <span class="text-sm font-medium text-text-dark">{{ currentMonth|date('F Y') }}</span>
+        {% if nextMonth %}
+            <a href="{{ path('app_reflection_index', {month: nextMonth}) }}" class="touch-target text-text-muted hover:text-text-dark p-1">
+                &rarr;
+            </a>
+        {% else %}
+            <span class="p-1 text-text-muted opacity-30">&rarr;</span>
+        {% endif %}
+    </div>
+
+    {# Reflections List #}
+    {% if reflections|length > 0 %}
+        <div class="space-y-2">
+            {% for reflection in reflections %}
+                <a href="{{ path('app_reflection_show', {id: reflection.id}) }}" class="block bg-surface-dark rounded-xl p-4 hover:bg-surface-dark-hover transition-colors">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-sm font-medium text-text-dark">{{ reflection.date|date('d.m.Y') }}</span>
+                            <div class="flex gap-0.5">
+                                {% for i in 1..5 %}
+                                    <div class="w-2 h-2 rounded-full {{ i <= reflection.energyLevel ? 'bg-primary' : 'bg-border-dark' }}"></div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <span class="text-xs text-text-muted">&rarr;</span>
+                    </div>
+                    {% if reflection.highlight %}
+                        <p class="text-xs text-text-muted mt-2 truncate">{{ reflection.highlight }}</p>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-12">
+            <div class="text-5xl mb-3">&#x1F4DD;</div>
+            <p class="text-text-muted">Keine Reflexionen in diesem Monat</p>
+        </div>
+    {% endif %}
+{% endblock %}

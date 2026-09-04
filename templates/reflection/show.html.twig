@@ -1,0 +1,69 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Reflexion {{ reflection.date|date('d.m.Y') }} - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="pt-2 mb-4">
+        <a href="{{ path('app_reflection_index') }}" class="text-text-muted text-sm hover:text-text-dark">&larr; History</a>
+    </div>
+
+    <div class="bg-surface-dark rounded-xl p-5 mb-4">
+        <div class="flex items-center justify-between mb-4">
+            <h1 class="text-lg font-bold text-white">{{ reflection.date|date('d. F Y') }}</h1>
+        </div>
+
+        {# Energy Level #}
+        <div class="mb-5">
+            <h2 class="text-xs font-semibold text-text-muted uppercase tracking-wide mb-2">Energie-Level</h2>
+            <div class="flex items-center gap-2">
+                <div class="flex gap-1">
+                    {% for i in 1..5 %}
+                        <div class="w-4 h-4 rounded-full {{ i <= reflection.energyLevel ? 'bg-primary' : 'bg-border-dark' }}"></div>
+                    {% endfor %}
+                </div>
+                <span class="text-sm text-text-dark">{{ reflection.energyLevel }}/5</span>
+            </div>
+        </div>
+
+        {# Area Ratings #}
+        <div class="mb-5">
+            <h2 class="text-xs font-semibold text-text-muted uppercase tracking-wide mb-3">Bereichs-Bewertung</h2>
+            <div class="space-y-2">
+                {% for area in areas %}
+                    {% set rating = reflection.balanceRatings[area.value] is defined ? reflection.balanceRatings[area.value] : 0 %}
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-medium" style="color: {{ area.color() }}">{{ area.label() }}</span>
+                            <span class="text-xs text-text-muted">{{ rating }}/5</span>
+                        </div>
+                        <div class="w-full bg-border-dark rounded-full h-2">
+                            <div class="h-2 rounded-full transition-all" style="width: {{ (rating / 5) * 100 }}%; background-color: {{ area.color() }}"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {# Text Sections #}
+    {% if reflection.highlight %}
+        <div class="bg-surface-dark rounded-xl p-5 mb-4">
+            <h2 class="text-xs font-semibold text-text-muted uppercase tracking-wide mb-2">Highlight des Tages</h2>
+            <p class="text-sm text-text-dark">{{ reflection.highlight|nl2br }}</p>
+        </div>
+    {% endif %}
+
+    {% if reflection.gratitude %}
+        <div class="bg-surface-dark rounded-xl p-5 mb-4">
+            <h2 class="text-xs font-semibold text-text-muted uppercase tracking-wide mb-2">Dankbarkeit</h2>
+            <p class="text-sm text-text-dark">{{ reflection.gratitude|nl2br }}</p>
+        </div>
+    {% endif %}
+
+    {% if reflection.sandraNote %}
+        <div class="bg-surface-dark rounded-xl p-5 mb-4">
+            <h2 class="text-xs font-semibold text-area-sandra uppercase tracking-wide mb-2">Sandra-Notiz</h2>
+            <p class="text-sm text-text-dark">{{ reflection.sandraNote|nl2br }}</p>
+        </div>
+    {% endif %}
+{% endblock %}

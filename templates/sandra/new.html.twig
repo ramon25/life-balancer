@@ -16,6 +16,7 @@
                     <label class="cursor-pointer">
                         <input type="radio" name="category" value="{{ category.value }}" class="hidden peer" {{ loop.first ? 'checked' : '' }}>
                         <div class="touch-target flex-col gap-1 p-2 rounded-lg border border-border-dark peer-checked:border-area-sandra peer-checked:text-area-sandra text-text-muted transition-colors text-center">
+                            <span class="text-lg">{{ category.icon()|raw }}</span>
                             <span class="text-xs font-medium">{{ category.label() }}</span>
                         </div>
                     </label>

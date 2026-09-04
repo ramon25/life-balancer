@@ -1,0 +1,69 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Wichtige Daten - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="flex items-center justify-between mb-6 pt-2">
+        <div>
+            <a href="{{ path('app_sandra_index') }}" class="text-text-muted text-sm hover:text-text-dark">&larr; Sandra</a>
+            <h1 class="text-xl font-bold text-area-sandra mt-1">Wichtige Daten</h1>
+        </div>
+        <a href="{{ path('app_important_date_new') }}" class="touch-target bg-area-sandra text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity">
+            + Datum
+        </a>
+    </div>
+
+    {# Upcoming (next 30 days) #}
+    {% if upcoming|length > 0 %}
+        <div class="mb-6">
+            <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Naechste 30 Tage</h2>
+            <div class="space-y-2">
+                {% for item in upcoming %}
+                    <a href="{{ path('app_important_date_show', {id: item.date.id}) }}" class="block bg-surface-dark rounded-xl p-4 hover:bg-surface-dark-hover transition-colors border-l-4" style="border-left-color: {{ item.date.lifeArea.color() }}">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-text-dark font-medium">{{ item.date.title }}</span>
+                                {% if item.date.isRecurringYearly %}
+                                    <span class="text-xs text-text-muted" title="Jaehrlich wiederkehrend">&#x1F504;</span>
+                                {% endif %}
+                            </div>
+                            <span class="text-xs px-2 py-0.5 rounded-full" style="background-color: {{ item.date.lifeArea.color() }}20; color: {{ item.date.lifeArea.color() }}">{{ item.date.lifeArea.label() }}</span>
+                        </div>
+                        <div class="text-xs text-text-muted mt-1">{{ item.effectiveDate|date('d.m.Y') }}</div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {# Later #}
+    {% if later|length > 0 %}
+        <div class="mb-6">
+            <h2 class="text-sm font-semibold text-text-muted uppercase tracking-wide mb-3">Spaeter</h2>
+            <div class="space-y-2">
+                {% for item in later %}
+                    <a href="{{ path('app_important_date_show', {id: item.date.id}) }}" class="block bg-surface-dark rounded-xl p-4 hover:bg-surface-dark-hover transition-colors">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-text-dark font-medium">{{ item.date.title }}</span>
+                                {% if item.date.isRecurringYearly %}
+                                    <span class="text-xs text-text-muted" title="Jaehrlich wiederkehrend">&#x1F504;</span>
+                                {% endif %}
+                            </div>
+                            <span class="text-xs px-2 py-0.5 rounded-full" style="background-color: {{ item.date.lifeArea.color() }}20; color: {{ item.date.lifeArea.color() }}">{{ item.date.lifeArea.label() }}</span>
+                        </div>
+                        <div class="text-xs text-text-muted mt-1">{{ item.date.date|date('d.m.Y') }}</div>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if upcoming|length == 0 and later|length == 0 %}
+        <div class="text-center py-12">
+            <div class="text-5xl mb-3">&#x1F4C5;</div>
+            <p class="text-text-muted">Noch keine wichtigen Daten</p>
+            <p class="text-text-muted text-xs mt-1">Geburtstage, Jahrestage und mehr</p>
+        </div>
+    {% endif %}
+{% endblock %}

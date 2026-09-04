@@ -1,0 +1,55 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Sandra-Notiz - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="pt-2 mb-4">
+        <a href="{{ path('app_sandra_index') }}" class="text-text-muted text-sm hover:text-text-dark">&larr; Zurueck</a>
+    </div>
+
+    <div class="bg-surface-dark rounded-xl p-5">
+        {# Category Badge #}
+        <div class="mb-4">
+            <span class="text-xs px-3 py-1 rounded-full inline-flex items-center gap-1" style="background-color: {{ memory.category.color() }}20; color: {{ memory.category.color() }}">
+                <span>{{ memory.category.icon()|raw }}</span>
+                {{ memory.category.label() }}
+            </span>
+        </div>
+
+        {# Content #}
+        <div class="text-text-dark leading-relaxed mb-4">
+            {{ memory.content|nl2br }}
+        </div>
+
+        {# Meta #}
+        <div class="border-t border-border-dark pt-3 space-y-2">
+            <div class="flex justify-between text-xs text-text-muted">
+                <span>Erstellt</span>
+                <span>{{ memory.createdAt|date('d.m.Y H:i') }}</span>
+            </div>
+            {% if memory.mentionedAt %}
+                <div class="flex justify-between text-xs text-text-muted">
+                    <span>Erwaehnt</span>
+                    <span>{{ memory.mentionedAt|date('d.m.Y H:i') }}</span>
+                </div>
+            {% endif %}
+            {% if memory.reminderDate %}
+                <div class="flex justify-between text-xs text-text-muted">
+                    <span>Erinnerung</span>
+                    <span class="text-warning">{{ memory.reminderDate|date('d.m.Y') }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# Actions #}
+    <div class="flex gap-3 mt-4">
+        <a href="{{ path('app_sandra_edit', {id: memory.id}) }}" class="flex-1 py-3 rounded-lg border border-border-dark text-text-dark font-medium text-center hover:bg-surface-dark-hover transition-colors">
+            Bearbeiten
+        </a>
+        <form method="post" action="{{ path('app_sandra_delete', {id: memory.id}) }}" class="flex-1" onsubmit="return confirm('Notiz wirklich loeschen?')">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ memory.id) }}">
+            <button type="submit" class="w-full py-3 rounded-lg border border-danger/30 text-danger font-medium hover:bg-danger/10 transition-colors">Loeschen</button>
+        </form>
+    </div>
+{% endblock %}

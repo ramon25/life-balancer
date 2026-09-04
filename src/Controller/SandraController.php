@@ -21,10 +21,26 @@ class SandraController extends AbstractController
     }
 
     #[Route('/', name: 'index')]
-    public function index(): Response
+    public function index(Request $request): Response
     {
-        $memories = $this->em->getRepository(SandraMemory::class)
-            ->findBy([], ['createdAt' => 'DESC'], 20);
+        $category = $request->query->get('category');
+        $q = $request->query->get('q');
+
+        $qb = $this->em->getRepository(SandraMemory::class)
+            ->createQueryBuilder('m')
+            ->orderBy('m.createdAt', 'DESC');
+
+        if ($category && $cat = SandraMemoryCategory::tryFrom($category)) {
+            $qb->andWhere('m.category = :category')
+               ->setParameter('category', $cat);
+        }
+
+        if ($q) {
+            $qb->andWhere('m.content LIKE :q')
+               ->setParameter('q', '%' . $q . '%');
+        }
+
+        $memories = $qb->setMaxResults(50)->getQuery()->getResult();
 
         $upcomingDates = $this->em->getRepository(ImportantDate::class)
             ->createQueryBuilder('d')
@@ -41,6 +57,8 @@ class SandraController extends AbstractController
             'memories' => $memories,
             'upcomingDates' => $upcomingDates,
             'categories' => SandraMemoryCategory::cases(),
+            'currentCategory' => $category,
+            'searchQuery' => $q,
         ]);
     }
 
@@ -61,11 +79,73 @@ class SandraController extends AbstractController
             $this->em->flush();
 
             $this->addFlash('success', 'Sandra-Notiz gespeichert!');
-            return $this->redirectToRoute('app_sandra_index');
+            return $this->redirectToRoute('app_sandra_show', ['id' => $memory->getId()]);
         }
 
         return $this->render('sandra/new.html.twig', [
             'categories' => SandraMemoryCategory::cases(),
         ]);
+    }
+
+    #[Route('/{id}', name: 'show', requirements: ['id' => '\d+'])]
+    public function show(int $id): Response
+    {
+        $memory = $this->em->getRepository(SandraMemory::class)->find($id);
+        if (!$memory) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('sandra/show.html.twig', [
+            'memory' => $memory,
+        ]);
+    }
+
+    #[Route('/{id}/edit', name: 'edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function edit(int $id, Request $request): Response
+    {
+        $memory = $this->em->getRepository(SandraMemory::class)->find($id);
+        if (!$memory) {
+            throw $this->createNotFoundException();
+        }
+
+        if ($request->isMethod('POST')) {
+            $memory->setCategory(SandraMemoryCategory::from($request->request->get('category')));
+            $memory->setContent($request->request->get('content'));
+
+            if ($reminderDate = $request->request->get('reminderDate')) {
+                $memory->setReminderDate(new \DateTimeImmutable($reminderDate));
+            } else {
+                $memory->setReminderDate(null);
+            }
+
+            $this->em->flush();
+
+            $this->addFlash('success', 'Sandra-Notiz aktualisiert!');
+            return $this->redirectToRoute('app_sandra_show', ['id' => $memory->getId()]);
+        }
+
+        return $this->render('sandra/edit.html.twig', [
+            'memory' => $memory,
+            'categories' => SandraMemoryCategory::cases(),
+        ]);
+    }
+
+    #[Route('/{id}/delete', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function delete(int $id, Request $request): Response
+    {
+        if (!$this->isCsrfTokenValid('delete' . $id, $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $memory = $this->em->getRepository(SandraMemory::class)->find($id);
+        if (!$memory) {
+            throw $this->createNotFoundException();
+        }
+
+        $this->em->remove($memory);
+        $this->em->flush();
+
+        $this->addFlash('success', 'Sandra-Notiz geloescht!');
+        return $this->redirectToRoute('app_sandra_index');
     }
 }

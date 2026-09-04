@@ -18,6 +18,41 @@ class ReflectionController extends AbstractController
     ) {
     }
 
+    #[Route('/', name: 'index')]
+    public function index(Request $request): Response
+    {
+        $month = $request->query->get('month');
+        if ($month) {
+            $currentMonth = new \DateTimeImmutable($month . '-01');
+        } else {
+            $currentMonth = new \DateTimeImmutable('first day of this month');
+        }
+
+        $startOfMonth = $currentMonth->modify('first day of this month')->setTime(0, 0);
+        $endOfMonth = $currentMonth->modify('last day of this month')->setTime(23, 59, 59);
+
+        $reflections = $this->em->getRepository(DailyReflection::class)
+            ->createQueryBuilder('r')
+            ->where('r.date >= :start')
+            ->andWhere('r.date <= :end')
+            ->setParameter('start', $startOfMonth)
+            ->setParameter('end', $endOfMonth)
+            ->orderBy('r.date', 'DESC')
+            ->getQuery()
+            ->getResult();
+
+        $prevMonth = $currentMonth->modify('-1 month');
+        $nextMonth = $currentMonth->modify('+1 month');
+        $today = new \DateTimeImmutable('today');
+
+        return $this->render('reflection/index.html.twig', [
+            'reflections' => $reflections,
+            'currentMonth' => $currentMonth,
+            'prevMonth' => $prevMonth->format('Y-m'),
+            'nextMonth' => $nextMonth <= $today ? $nextMonth->format('Y-m') : null,
+        ]);
+    }
+
     #[Route('/new', name: 'new')]
     public function new(Request $request): Response
     {
@@ -45,11 +80,25 @@ class ReflectionController extends AbstractController
             $this->em->flush();
 
             $this->addFlash('success', 'Reflexion gespeichert!');
-            return $this->redirectToRoute('app_dashboard');
+            return $this->redirectToRoute('app_reflection_index');
         }
 
         return $this->render('reflection/new.html.twig', [
             'reflection' => $existing,
+            'areas' => LifeArea::cases(),
+        ]);
+    }
+
+    #[Route('/{id}', name: 'show', requirements: ['id' => '\d+'])]
+    public function show(int $id): Response
+    {
+        $reflection = $this->em->getRepository(DailyReflection::class)->find($id);
+        if (!$reflection) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->render('reflection/show.html.twig', [
+            'reflection' => $reflection,
             'areas' => LifeArea::cases(),
         ]);
     }

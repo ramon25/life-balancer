@@ -1,13 +1,13 @@
 <turbo-frame id="balance-wheel">
-    <div class="h-64">
+    <div class="h-64" data-controller="dashboard--balance-wheel">
         {{ render_chart(chart) }}
     </div>
     <div class="grid grid-cols-5 gap-2 mt-3">
         {% for area in enum('App\\Enum\\LifeArea').cases %}
-            <div class="text-center">
+            <a href="{{ path('app_entry_index', {area: area.value}) }}" class="text-center hover:opacity-80 transition-opacity">
                 <div class="w-3 h-3 rounded-full mx-auto mb-1" style="background-color: {{ area.color() }}"></div>
                 <span class="text-xs text-text-muted">{{ area.label() }}</span>
-            </div>
+            </a>
         {% endfor %}
     </div>
 </turbo-frame>

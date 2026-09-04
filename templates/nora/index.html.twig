@@ -8,32 +8,75 @@
             <h1 class="text-xl font-bold text-area-nora">Nora</h1>
             <p class="text-text-muted text-sm">Meilensteine & Erinnerungen</p>
         </div>
+        <a href="{{ path('app_nora_new') }}" class="touch-target bg-area-nora text-white rounded-lg px-4 py-2 text-sm font-medium hover:opacity-90 transition-opacity">
+            + Meilenstein
+        </a>
     </div>
 
+    {# Category Filter Tabs #}
+    <div class="flex gap-2 overflow-x-auto pb-3 mb-4 -mx-4 px-4 scrollbar-hide">
+        <a href="{{ path('app_nora_index', searchQuery ? {q: searchQuery} : {}) }}"
+           class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors {{ currentCategory is null ? 'bg-area-nora text-white' : 'bg-surface-dark text-text-muted hover:text-text-dark' }}">
+            Alle
+        </a>
+        {% for category in categories %}
+            <a href="{{ path('app_nora_index', {category: category.value}|merge(searchQuery ? {q: searchQuery} : {})) }}"
+               class="flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors inline-flex items-center gap-1 {{ currentCategory == category.value ? 'text-white' : 'bg-surface-dark text-text-muted hover:text-text-dark' }}"
+               style="{{ currentCategory == category.value ? 'background-color: ' ~ category.color() : '' }}">
+                <span>{{ category.icon()|raw }}</span>
+                {{ category.label() }}
+            </a>
+        {% endfor %}
+    </div>
+
+    {# Search #}
+    <form method="get" action="{{ path('app_nora_index') }}" class="mb-4" data-controller="common--search">
+        {% if currentCategory %}
+            <input type="hidden" name="category" value="{{ currentCategory }}">
+        {% endif %}
+        <input type="search" name="q" value="{{ searchQuery }}" placeholder="Meilensteine durchsuchen..."
+               class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-sm text-text-dark placeholder-text-muted focus:border-area-nora focus:ring-1 focus:ring-area-nora"
+               data-action="input->common--search#search">
+    </form>
+
+    {# Timeline #}
     {% if milestones|length > 0 %}
-        <div class="space-y-3">
-            {% for milestone in milestones %}
-                <div class="bg-surface-dark rounded-xl p-4 border-l-4 border-l-area-nora">
-                    <div class="flex justify-between items-start">
-                        <div>
-                            <h3 class="text-sm font-medium text-text-dark">{{ milestone.title }}</h3>
-                            {% if milestone.description %}
-                                <p class="text-xs text-text-muted mt-1">{{ milestone.description }}</p>
+        <div class="relative pl-6">
+            {# Vertical timeline line #}
+            <div class="absolute left-[7px] top-2 bottom-2 w-0.5 bg-area-nora/20"></div>
+
+            <div class="space-y-4">
+                {% for milestone in milestones %}
+                    <div class="relative">
+                        {# Timeline dot #}
+                        <div class="absolute -left-6 top-4 w-[15px] h-[15px] rounded-full bg-area-nora border-2 border-bg-dark"></div>
+
+                        <a href="{{ path('app_nora_show', {id: milestone.id}) }}" class="block bg-surface-dark rounded-xl p-4 hover:bg-surface-dark-hover transition-colors">
+                            <div class="flex justify-between items-start gap-2">
+                                <div class="flex-1 min-w-0">
+                                    <h3 class="text-sm font-medium text-text-dark">{{ milestone.title }}</h3>
+                                    {% if milestone.description %}
+                                        <p class="text-xs text-text-muted mt-1 line-clamp-2">{{ milestone.description }}</p>
+                                    {% endif %}
+                                </div>
+                                <span class="text-xs text-area-nora flex-shrink-0">{{ milestone.date|date('d.m.Y') }}</span>
+                            </div>
+                            {% if milestone.category %}
+                                <span class="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full mt-2" style="background-color: {{ milestone.category.color() }}20; color: {{ milestone.category.color() }}">
+                                    <span>{{ milestone.category.icon()|raw }}</span>
+                                    {{ milestone.category.label() }}
+                                </span>
                             {% endif %}
-                        </div>
-                        <span class="text-xs text-area-nora">{{ milestone.date|date('d.m.Y') }}</span>
+                        </a>
                     </div>
-                    {% if milestone.category %}
-                        <span class="inline-block text-xs px-2 py-0.5 rounded-full bg-area-nora/10 text-area-nora mt-2">{{ milestone.category }}</span>
-                    {% endif %}
-                </div>
-            {% endfor %}
+                {% endfor %}
+            </div>
         </div>
     {% else %}
         <div class="text-center py-16">
             <div class="text-5xl mb-3">&#x1F476;</div>
             <p class="text-text-muted">Noch keine Meilensteine</p>
-            <p class="text-text-muted text-xs mt-1">Nora-Modul wird in Phase 5 erweitert</p>
+            <p class="text-text-muted text-xs mt-1">Halte Noras besondere Momente fest</p>
         </div>
     {% endif %}
 {% endblock %}

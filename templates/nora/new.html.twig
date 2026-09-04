@@ -1,0 +1,51 @@
+{% extends 'layouts/app.html.twig' %}
+
+{% block title %}Neuer Meilenstein - LifeBalancer{% endblock %}
+
+{% block main %}
+    <div class="pt-2 mb-6">
+        <a href="{{ path('app_nora_index') }}" class="text-text-muted text-sm hover:text-text-dark">&larr; Zurueck</a>
+        <h1 class="text-xl font-bold text-area-nora mt-2">Neuer Meilenstein</h1>
+    </div>
+
+    <form method="post" action="{{ path('app_nora_new') }}" class="space-y-5">
+        <div>
+            <label class="block text-sm font-medium text-text-dark mb-2">Kategorie</label>
+            <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                {% for category in categories %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="category" value="{{ category.value }}" class="hidden peer" {{ loop.first ? 'checked' : '' }}>
+                        <div class="touch-target flex-col gap-1 p-2 rounded-lg border border-border-dark peer-checked:border-area-nora peer-checked:text-area-nora text-text-muted transition-colors text-center">
+                            <span class="text-lg">{{ category.icon()|raw }}</span>
+                            <span class="text-xs font-medium">{{ category.label() }}</span>
+                        </div>
+                    </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <label for="title" class="block text-sm font-medium text-text-dark mb-1">Titel</label>
+            <input type="text" id="title" name="title" required
+                   class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-text-dark placeholder-text-muted focus:border-area-nora focus:ring-1 focus:ring-area-nora"
+                   placeholder="z.B. Erstes Wort gesagt">
+        </div>
+
+        <div>
+            <label for="date" class="block text-sm font-medium text-text-dark mb-1">Datum</label>
+            <input type="date" id="date" name="date" required value="{{ 'now'|date('Y-m-d') }}"
+                   class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-text-dark focus:border-area-nora focus:ring-1 focus:ring-area-nora">
+        </div>
+
+        <div>
+            <label for="description" class="block text-sm font-medium text-text-dark mb-1">Beschreibung (optional)</label>
+            <textarea id="description" name="description" rows="4"
+                      class="w-full bg-surface-dark border border-border-dark rounded-lg p-3 text-text-dark placeholder-text-muted focus:border-area-nora focus:ring-1 focus:ring-area-nora resize-none"
+                      placeholder="Details zum Meilenstein..."></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-lg bg-area-nora text-white font-semibold hover:opacity-90 transition-opacity touch-target">
+            Speichern
+        </button>
+    </form>
+{% endblock %}

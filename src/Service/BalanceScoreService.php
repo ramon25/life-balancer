@@ -129,17 +129,18 @@ class BalanceScoreService
         $scores = $this->calculateAllScores();
 
         return [
-            'labels' => array_map(fn($s) => $s['label'], $scores),
+            'labels' => array_values(array_map(fn($s) => $s['label'], $scores)),
             'datasets' => [
                 [
                     'label' => 'Balance Score',
-                    'data' => array_map(fn($s) => $s['score'], $scores),
+                    'data' => array_values(array_map(fn($s) => $s['score'], $scores)),
                     'backgroundColor' => 'rgba(233, 69, 96, 0.2)',
                     'borderColor' => '#e94560',
                     'borderWidth' => 2,
-                    'pointBackgroundColor' => array_map(fn($s) => $s['color'], $scores),
+                    'pointBackgroundColor' => array_values(array_map(fn($s) => $s['color'], $scores)),
                     'pointBorderColor' => '#fff',
                     'pointRadius' => 6,
+                    'fill' => true,
                 ],
             ],
         ];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Entity\Trait\TimestampableTrait;
+use App\Enum\NoraMilestoneCategory;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -28,8 +29,8 @@ class NoraMilestone
     #[ORM\Column(type: 'date_immutable')]
     private ?\DateTimeImmutable $date = null;
 
-    #[ORM\Column(type: 'string', length: 100, nullable: true)]
-    private ?string $category = null;
+    #[ORM\Column(type: 'string', length: 100, nullable: true, enumType: NoraMilestoneCategory::class)]
+    private ?NoraMilestoneCategory $category = null;
 
     #[ORM\Column(type: 'json', nullable: true)]
     private ?array $media = null;
@@ -75,12 +76,12 @@ class NoraMilestone
         return $this;
     }
 
-    public function getCategory(): ?string
+    public function getCategory(): ?NoraMilestoneCategory
     {
         return $this->category;
     }
 
-    public function setCategory(?string $category): static
+    public function setCategory(?NoraMilestoneCategory $category): static
     {
         $this->category = $category;
 
